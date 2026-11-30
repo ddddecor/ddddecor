@@ -9,7 +9,8 @@ or phone link. The goal is to match LINE friends, phone enquiries and sales to G
 conversions can be uploaded to Google Ads. It also supports the investigation of accidental or fake
 conversions (see `notes/conversion-timing-plan.md`).
 
-**Current status: data is stored only in the visitor's own browser. Nothing is sent to any server yet.**
+**Current status: opt-in. Data is stored only after the visitor accepts the consent banner, and only in their
+own browser. Nothing is sent to any server yet.**
 
 ### What is stored
 
@@ -42,15 +43,25 @@ as conversions. This improves ad targeting and avoids paying for clicks that nev
   or a customer, they are personal data under the Thai PDPA.
 - **Before sending is enabled**, update `privacy-policy.html` (in Thai). It currently says no extra trackers
   are used. Describe this data, the purpose, retention, and the Cloudflare Worker that will receive it.
-- `REQUIRE_CONSENT` at the top of `js/lead-track.js` (default `false`) switches to consent mode: nothing is
-  stored until a consent banner calls `window.__leadTrack.grantConsent()`. `revokeConsent()` deletes all
-  stored data.
+- **Consent banner (opt-in, `REQUIRE_CONSENT = true`):** a bottom bar on mobile and a floating card bottom-left
+  on desktop, shown on every page until the visitor chooses. On the first page of a visit it appears after a
+  quarter-screen scroll or 5 seconds; on later pages at once. Before a choice, nothing is stored: data lives
+  only in page memory and is lost when they leave the page.
+  - **ยอมรับ (Accept)** saves what the current page captured (e.g. the gclid of the ad landing page) and turns
+    tracking on.
+  - **ปฏิเสธ (Reject)** deletes any stored tracking data.
+  - The choice itself is kept for 1 year (localStorage and cookie `ddd_lt_consent`).
+  - The banner covers our own lead tracking only. GA4 / Google Ads via GTM are not controlled by it.
+- Any element with `data-consent-open` reopens the banner (the "ตั้งค่าคุกกี้" button on `privacy-policy.html`).
+- The banner pushes `ddd_consent_accept` / `ddd_consent_reject` to the dataLayer, so GA4 shows the accept rate.
+- The banner text in `js/lead-track.js` (`BANNER_TEXT_HTML` …) is placeholder copy, to be replaced.
 
 ### Developer notes
 
 - Configuration constants (endpoint, retention, limits, session timeout) are at the top of the file.
 - Debug: add `?track_debug=1` to any URL to show an overlay and console logs for the rest of the browser
   tab session; `?track_debug=0` turns it off. In DevTools: `window.__leadTrack.getState()`.
+  The overlay's "Clear" also resets the consent choice, so the banner shows again.
 - Button location comes from the nearest `data-gtm-location` (same as GA4 `click_location`).
 - To enable sending: set `ENDPOINT` and uncomment the `navigator.sendBeacon` lines in `send()`.
 - A desktop LINE QR element can be tracked by adding `data-track="line-qr"` to it.

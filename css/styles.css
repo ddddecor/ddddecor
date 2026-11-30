@@ -5228,6 +5228,14 @@ img.footer-icon {
   color: var(--color-muted);
 }
 
+/* "Cookie settings" button: reopens the consent banner (data-consent-open, handled by js/lead-track.js). */
+.consent-open-button {
+  background: transparent;
+  font: inherit;
+  font-weight: var(--font-weight-emphasis);
+  cursor: pointer;
+}
+
 /* Homepage image reveal: on mobile the photo is a viewport-sized layer fixed beneath
    the page and revealed through a clipped window as the content scrolls away. */
 .image-reveal {
@@ -5773,5 +5781,160 @@ img.footer-icon {
     grid-template-columns: repeat(2, 1fr);
     column-gap: var(--space-6);
     row-gap: var(--space-6);
+  }
+}
+
+/* Consent banner (opt-in for js/lead-track.js, which builds the markup and shows it after a small scroll).
+   Mobile: full-width bar at the bottom. Desktop (64rem+): floating card in the bottom-left corner.
+   z-index sits between the contact FAB (50) and the sticky header (100), so the open mobile menu covers it.
+   While it is shown, <html> has .has-consent-banner and --consent-banner-height (set by the script). */
+.consent-banner {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 90;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-gold-on-dark);
+  background: var(--color-purple-dark);
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.consent-banner[hidden] {
+  display: none;
+}
+
+.consent-banner__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+
+/* Title only on the desktop card; the mobile bar stays compact. */
+.consent-banner__title {
+  display: none;
+  margin: 0;
+  color: var(--color-gold-on-dark);
+  font-size: 1.125rem;
+  font-weight: var(--font-weight-emphasis);
+}
+
+.consent-banner__text {
+  margin: 0;
+}
+
+.consent-banner__text a {
+  color: var(--color-gold-on-dark);
+}
+
+.consent-banner__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Both buttons the same size, so refusing is as easy as accepting. */
+.consent-banner__button {
+  flex: 1;
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-gold-on-dark);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: var(--font-weight-emphasis);
+  cursor: pointer;
+}
+
+.consent-banner__button--accept {
+  background: var(--color-gold-on-dark);
+  color: var(--color-purple-dark);
+}
+
+.consent-banner__button--accept:hover {
+  background: #e2c79c;
+}
+
+.consent-banner__button--reject {
+  border-color: rgb(255 255 255 / 0.7);
+  background: transparent;
+  color: #fff;
+}
+
+.consent-banner__button--reject:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.consent-banner a:focus-visible,
+.consent-banner__button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Keep the end of the footer reachable above the banner. The extra space goes inside the footer, so it is
+   dark purple like the footer rather than a white strip below it. */
+.has-consent-banner .site-footer {
+  padding-bottom: var(--consent-banner-height, 0px);
+}
+
+@keyframes consent-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .consent-banner {
+    animation: consent-banner-in 0.4s ease-out;
+  }
+}
+
+/* Mobile: the bar spans the bottom edge, so the contact FAB moves up above it. */
+@media (max-width: 63.99rem) {
+  .has-js.has-consent-banner .contact-fab {
+    bottom: calc(var(--consent-banner-height, 0px) + var(--space-3));
+  }
+}
+
+/* Desktop: a low, wide card centered at the bottom: title and text on the left, buttons side by side on the
+   right. Noticeable but not blocking. The side margins (6rem each) keep it clear of the contact FAB. */
+@media (min-width: 64rem) {
+  .consent-banner {
+    right: 0;
+    bottom: var(--space-4);
+    left: 0;
+    width: min(60rem, calc(100vw - 12rem));
+    margin-inline: auto;
+    padding-bottom: 0;
+    border: 1px solid var(--color-gold-on-dark);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+    font-size: 0.9375rem;
+  }
+
+  .consent-banner__inner {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .consent-banner__content {
+    flex: 1;
+  }
+
+  .consent-banner__title {
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .consent-banner__actions {
+    flex: none;
+  }
+
+  .consent-banner__button {
+    min-width: 7.5rem;
   }
 }

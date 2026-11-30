@@ -435,6 +435,7 @@ const GTM_EVENTS = new Set([
   'ddd_image_film',
   'ddd_image_furniture',
   // 'ddd_contact_menu_open' is pushed directly by the contact FAB toggle, not via data-gtm-event.
+  // 'ddd_consent_accept' / 'ddd_consent_reject' are pushed by the consent banner in js/lead-track.js.
   // 'ddd_image_*' events are pushed by the lightbox (GALLERY_GTM_EVENTS) on open and navigation.
 ]);
 

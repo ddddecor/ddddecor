@@ -9,6 +9,9 @@
  * - Never block or delay navigation: the click listener is passive and never calls preventDefault().
  * - Old Safari: no optional chaining (?.) or nullish coalescing (??), so the file still parses on Safari 12-13.
  *
+ * Opt-in: nothing is stored until the visitor taps Accept in the consent banner (built below; styles in
+ * css/styles.css, "Consent banner"). Before that, data lives only in page memory and is never sent.
+ *
  * Inspect in DevTools: window.__leadTrack.getState(). Debug overlay: add ?track_debug=1 to any URL
  * (?track_debug=0 turns it off again).
  */
@@ -24,7 +27,7 @@
   const MAX_TOUCHES = 10; // Keep the latest N ad touches.
   const MAX_EVENTS = 50; // Keep the latest N interaction events in the local queue.
   const SESSION_TIMEOUT_MIN = 30; // A new session starts after this much inactivity.
-  const REQUIRE_CONSENT = false; // true = store nothing until window.__leadTrack.grantConsent() is called.
+  const REQUIRE_CONSENT = true; // true = store nothing until the visitor accepts (or grantConsent() is called).
 
   const STORAGE_KEY = 'ddd_lt'; // localStorage key for the full state.
   const COOKIE_NAME = 'ddd_lt'; // First-party cookie with a compact backup of the state.
@@ -567,6 +570,10 @@
 
   // Stub. Later: send with sendBeacon (text/plain avoids a CORS preflight) and mark the event as sent.
   function send(event) {
+    if (!canPersist()) {
+      log('send skipped: no consent', event);
+      return false;
+    }
     const payload = buildPayload(event);
     if (!ENDPOINT) {
       log('send (disabled, ENDPOINT is empty)', payload);
@@ -589,11 +596,19 @@
     cookieRemove(COOKIE_NAME);
   }
 
+  // Debug "Clear": start over as a brand-new visitor, including the consent choice (the banner shows again).
   function clear() {
     removeStoredData();
+    lsRemove(CONSENT_KEY);
+    cookieRemove(CONSENT_KEY);
     state = newState();
-    save(state); // Store the fresh visitor at once, so the next page keeps the visitor_id shown now.
+    save(state); // Store the fresh visitor at once (only if consent is not required).
+    try { window.sessionStorage.removeItem(BANNER_SEEN_KEY); } catch (e) { /* ignore */ }
     log('cleared');
+    if (REQUIRE_CONSENT) {
+      hideBanner();
+      scheduleBanner(); // Same as a first visit: after a small scroll or a few seconds.
+    }
     renderOverlay();
   }
 
@@ -610,6 +625,167 @@
     removeStoredData();
     state = newState();
     renderOverlay();
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Consent banner (opt-in). Full-width bar at the bottom; styles in css/styles.css ("Consent banner").
+  // ---------------------------------------------------------------------------------------------
+
+  // PLACEHOLDER copy: replace with the final Thai text. HTML is allowed (static, trusted strings only).
+  const BANNER_TITLE = 'คุกกี้'; // Shown on desktop only (the card); the mobile bar stays compact.
+  const BANNER_TEXT_HTML = 'เราขอใช้คุกกี้และข้อมูลการใช้งานเว็บไซต์ของเราเองเพื่อการวิเคราะห์และการตลาด เช่น วัดผลโฆษณาและการติดต่อผ่าน <span lang="en">LINE</span> หรือโทรศัพท์';
+  const BANNER_LINK_TEXT = 'นโยบายความเป็นส่วนตัว';
+  const BANNER_LINK_URL = '/privacy-policy.html';
+  const BANNER_ACCEPT = 'ยอมรับ';
+  const BANNER_REJECT = 'ปฏิเสธ';
+  const BANNER_LABEL = 'การตั้งค่าคุกกี้';
+
+  // First page of a visit: wait until the visitor scrolls a little or a few seconds pass, so the hero is seen
+  // first. Later pages in the same tab session show the banner at once.
+  const BANNER_SCROLL_FRACTION = 0.25; // of the viewport height
+  const BANNER_DELAY_MS = 5000;
+  const BANNER_SEEN_KEY = 'ddd_lt_banner_seen'; // sessionStorage: UI state only, no tracking data
+
+  let banner = null;
+
+  // Records the choice in GA4 too (forwarded by the existing "ddd" GTM trigger), to measure the accept rate.
+  function pushConsentEvent(name) {
+    try {
+      if (typeof window.pushGtmEvent === 'function') {
+        window.pushGtmEvent(name, { click_location: 'consent_banner' }); // From js/main.js: resets our other parameters.
+      } else {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: name, click_location: 'consent_banner' });
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function createBanner() {
+    banner = document.createElement('div');
+    banner.className = 'consent-banner';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', BANNER_LABEL);
+    banner.hidden = true;
+
+    const inner = document.createElement('div');
+    inner.className = 'container consent-banner__inner';
+
+    const title = document.createElement('p');
+    title.className = 'consent-banner__title';
+    title.textContent = BANNER_TITLE;
+
+    const text = document.createElement('p');
+    text.className = 'consent-banner__text';
+    text.innerHTML = BANNER_TEXT_HTML + ' ';
+    const link = document.createElement('a');
+    link.href = BANNER_LINK_URL;
+    link.textContent = BANNER_LINK_TEXT;
+    text.appendChild(link);
+
+    const actions = document.createElement('div');
+    actions.className = 'consent-banner__actions';
+    const reject = document.createElement('button');
+    reject.type = 'button';
+    reject.className = 'consent-banner__button consent-banner__button--reject';
+    reject.textContent = BANNER_REJECT;
+    reject.addEventListener('click', () => {
+      revokeConsent();
+      pushConsentEvent('ddd_consent_reject');
+      hideBanner();
+    });
+    const accept = document.createElement('button');
+    accept.type = 'button';
+    accept.className = 'consent-banner__button consent-banner__button--accept';
+    accept.textContent = BANNER_ACCEPT;
+    accept.addEventListener('click', () => {
+      grantConsent(); // Saves what this page already captured, e.g. the gclid of an ad landing page.
+      pushConsentEvent('ddd_consent_accept');
+      hideBanner();
+    });
+    actions.appendChild(reject);
+    actions.appendChild(accept);
+
+    const content = document.createElement('div'); // Title + text: left column of the desktop card.
+    content.className = 'consent-banner__content';
+    content.appendChild(title);
+    content.appendChild(text);
+
+    inner.appendChild(content);
+    inner.appendChild(actions);
+    banner.appendChild(inner);
+    document.body.appendChild(banner);
+
+    window.addEventListener('resize', updateBannerHeight, { passive: true });
+    if (typeof window.ResizeObserver === 'function') new ResizeObserver(updateBannerHeight).observe(banner);
+  }
+
+  // Space the banner takes up from the bottom of the window (its height plus its bottom offset; the desktop
+  // card floats above the edge). Not getBoundingClientRect(): the entrance animation moves the box.
+  function bannerSpace() {
+    if (!banner || banner.hidden) return 0;
+    let offset = 0;
+    try { offset = parseFloat(window.getComputedStyle(banner).bottom) || 0; } catch (e) { /* ignore */ }
+    return banner.offsetHeight + offset;
+  }
+
+  // The CSS pads the page (and lifts the contact FAB on mobile) by this height while the banner is shown.
+  function updateBannerHeight() {
+    if (!banner || banner.hidden) return;
+    document.documentElement.style.setProperty('--consent-banner-height', bannerSpace() + 'px');
+    positionOverlay();
+  }
+
+  function showBanner() {
+    try {
+      if (!document.body) return;
+      if (!banner) createBanner();
+      banner.hidden = false;
+      document.documentElement.classList.add('has-consent-banner');
+      updateBannerHeight();
+    } catch (e) {
+      log('banner failed', e);
+    }
+  }
+
+  // Shows the banner after a small scroll or BANNER_DELAY_MS, whichever comes first; at once if it was already
+  // shown earlier in this tab session.
+  function scheduleBanner() {
+    let seen = false;
+    try { seen = window.sessionStorage.getItem(BANNER_SEEN_KEY) === '1'; } catch (e) { /* ignore */ }
+
+    let timer = null;
+    const show = () => {
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(timer);
+      if (getConsent() !== 'pending') return; // Chosen meanwhile (e.g. in another tab).
+      try { window.sessionStorage.setItem(BANNER_SEEN_KEY, '1'); } catch (e) { /* ignore */ }
+      showBanner();
+    };
+    function onScroll() {
+      if (window.scrollY >= window.innerHeight * BANNER_SCROLL_FRACTION) show();
+    }
+
+    if (seen) {
+      show();
+      return;
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    timer = setTimeout(show, BANNER_DELAY_MS);
+    onScroll(); // The page may open already scrolled (reload, back button).
+  }
+
+  function hideBanner() {
+    if (!banner) return;
+    banner.hidden = true;
+    document.documentElement.classList.remove('has-consent-banner');
+    document.documentElement.style.removeProperty('--consent-banner-height');
+    positionOverlay();
+  }
+
+  // Any element with data-consent-open (e.g. on the privacy policy page) reopens the banner to change the choice.
+  function onConsentOpenClick(event) {
+    const target = event.target;
+    if (target && target.closest && target.closest('[data-consent-open]')) showBanner();
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -673,13 +849,14 @@
     window.addEventListener('resize', positionOverlay, { passive: true });
   }
 
-  // Desktop: bottom-left. Mobile-menu widths (same breakpoint as the site CSS, 63.99rem): just under the sticky
-  // header, so the header menu and the bottom-right contact FAB both stay usable.
+  // Desktop: bottom-left. Mobile-menu widths (same breakpoint as the site CSS, 63.99rem), or while the consent
+  // banner is shown: just under the sticky header, so the menu, the contact FAB and the banner stay usable.
   function positionOverlay() {
     if (!overlay) return;
     let narrow = false;
     try { narrow = window.matchMedia('(max-width: 63.99rem)').matches; } catch (e) { /* ignore */ }
-    if (narrow) {
+    const bannerShown = !!banner && !banner.hidden;
+    if (narrow || bannerShown) { // Desktop too while the consent card sits in the bottom-left corner.
       const header = document.querySelector('.site-header');
       overlay.style.top = ((header ? header.offsetHeight : 0) + 8) + 'px';
       overlay.style.bottom = 'auto';
@@ -748,6 +925,12 @@
     });
 
     observeLineQr();
+
+    document.addEventListener('click', onConsentOpenClick);
+    if (REQUIRE_CONSENT && getConsent() === 'pending') {
+      removeStoredData(); // Data saved before opt-in existed (first version) must not linger without consent.
+      scheduleBanner();
+    }
   } catch (e) {
     log('init failed', e);
   }
@@ -759,6 +942,7 @@
     clear,
     grantConsent,
     revokeConsent,
+    openConsent: showBanner,
     getDeviceInfo,
     config: {
       ENDPOINT, RETENTION_DAYS, MAX_TOUCHES, MAX_EVENTS, SESSION_TIMEOUT_MIN, REQUIRE_CONSENT,
