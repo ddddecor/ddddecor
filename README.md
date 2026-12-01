@@ -9,8 +9,10 @@ or phone link. The goal is to match LINE friends, phone enquiries and sales to G
 conversions can be uploaded to Google Ads. It also supports the investigation of accidental or fake
 conversions (see `notes/conversion-timing-plan.md`).
 
-**Current status: opt-in. Data is stored only after the visitor accepts the consent banner, and only in their
-own browser. Nothing is sent to any server yet.**
+**Current status: opt-in. Only after the visitor accepts the consent banner, data is stored in their browser
+and each event is sent to our Cloudflare Worker at `https://t.ddddecor.com/collect` (private repo
+`ddddecor-worker`, D1 database, 1-year retention).** Events sent: `ad_landing` (page load with a new Google click
+ID), `line_tap`, `phone_tap`, `line_qr_view`.
 
 ### What is stored
 
@@ -63,5 +65,7 @@ as conversions. This improves ad targeting and avoids paying for clicks that nev
   tab session; `?track_debug=0` turns it off. In DevTools: `window.__leadTrack.getState()`.
   The overlay's "Clear" also resets the consent choice, so the banner shows again.
 - Button location comes from the nearest `data-gtm-location` (same as GA4 `click_location`).
-- To enable sending: set `ENDPOINT` and uncomment the `navigator.sendBeacon` lines in `send()`.
+- Sending: `ENDPOINT` at the top of `js/lead-track.js`; events go out with `navigator.sendBeacon` and are marked
+  `sent`. Unsent ones are retried on the next page load. Events sent in debug mode carry `"debug": true`, so
+  test data can be filtered or deleted on the server.
 - A desktop LINE QR element can be tracked by adding `data-track="line-qr"` to it.

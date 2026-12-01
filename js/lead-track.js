@@ -1,8 +1,9 @@
 /*
  * lead-track.js: captures ad-click and visit data and LINE/phone taps, and stores them in this browser.
  *
- * Nothing is sent anywhere yet. send() is a stub: to start sending, set ENDPOINT and uncomment the
- * sendBeacon line in send(). What is stored, and why, is documented in README.md (PDPA notes).
+ * With consent, each event is sent to ENDPOINT (Cloudflare Worker, private repo ddddecor-worker) with
+ * navigator.sendBeacon. Unsent events are retried on the next page load. What is stored and sent, and why, is
+ * documented in README.md (PDPA notes).
  *
  * Safety rules for this file:
  * - The site must never break because of it: every storage call and every entry point is wrapped in try/catch.
@@ -22,7 +23,7 @@
   // Config
   // ---------------------------------------------------------------------------------------------
 
-  const ENDPOINT = ''; // Future Cloudflare Worker URL. Empty = sending disabled.
+  const ENDPOINT = 'https://t.ddddecor.com/collect'; // Cloudflare Worker (repo ddddecor-worker). Empty = sending disabled.
   const RETENTION_DAYS = 90; // Drop ad touches and click IDs older than this (Google Ads upload window).
   const MAX_TOUCHES = 10; // Keep the latest N ad touches.
   const MAX_EVENTS = 50; // Keep the latest N interaction events in the local queue.
@@ -334,6 +335,7 @@
       ts_iso: isoLocal(now),
     };
 
+    let newAdClick = false;
     update((s) => {
       touchSession(s, now);
       s.session.page_count += 1;
@@ -347,6 +349,7 @@
           // The newest click replaces the whole set, so IDs from two different clicks are never mixed.
           // Visits without click IDs never reach this line, so they can't erase stored IDs.
           s.click_ids = Object.assign({}, ids, { ts: now });
+          newAdClick = true;
           log('ad touch stored', ids);
         }
       }
@@ -363,6 +366,10 @@
     });
 
     log('page load captured', state);
+
+    // A new ad click is also an event, so ad visits reach the server even when nobody taps anything.
+    // Without consent it waits in page memory and is sent if the visitor accepts on this page.
+    if (newAdClick) recordEvent('ad_landing', {});
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -550,7 +557,7 @@
   // Future sending (prepared only)
   // ---------------------------------------------------------------------------------------------
 
-  // The full JSON the future Worker will receive for one event.
+  // The full JSON the Worker receives for one event.
   function buildPayload(event) {
     const s = state || newState();
     return {
@@ -565,26 +572,52 @@
       last_touch: s.last_touch,
       event: event || null,
       consent: getConsent(),
+      debug: debug || undefined, // Marks test traffic (?track_debug=1), so it can be filtered out on the server.
     };
   }
 
-  // Stub. Later: send with sendBeacon (text/plain avoids a CORS preflight) and mark the event as sent.
+  function markSent(id) {
+    update((s) => {
+      s.events.forEach((e) => { if (e.id === id) e.sent = true; });
+    });
+  }
+
+  // Sends one event with sendBeacon: text/plain avoids a CORS preflight, and the browser delivers it even while
+  // the page unloads (e.g. a tap on a LINE link). "Sent" means the browser accepted it for delivery; an ad blocker
+  // can still drop it. Fallback for browsers without sendBeacon: fetch with keepalive.
   function send(event) {
     if (!canPersist()) {
       log('send skipped: no consent', event);
       return false;
     }
+    if (!event || event.sent) return false;
     const payload = buildPayload(event);
     if (!ENDPOINT) {
       log('send (disabled, ENDPOINT is empty)', payload);
       return false;
     }
-    // try {
-    //   const ok = navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify(payload)], { type: 'text/plain' }));
-    //   if (ok) update((s) => s.events.forEach((e) => { if (e.id === event.id) e.sent = true; }));
-    //   return ok;
-    // } catch (e) { return false; }
+    const body = JSON.stringify(payload);
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' }))) {
+        markSent(event.id);
+        log('sent', event.type, payload);
+        return true;
+      }
+    } catch (e) { /* fall through to fetch */ }
+    try {
+      fetch(ENDPOINT, { method: 'POST', body, keepalive: true, mode: 'no-cors', headers: { 'Content-Type': 'text/plain' } })
+        .then(() => { markSent(event.id); log('sent (fetch)', event.type); })
+        .catch((e) => log('send failed', e));
+    } catch (e) {
+      log('send failed', e);
+    }
     return false;
+  }
+
+  // Retries events that were not sent yet (e.g. the browser refused the beacon, or the visitor left too fast).
+  function flushQueue() {
+    if (!canPersist() || !ENDPOINT || !state) return;
+    state.events.filter((e) => !e.sent).forEach(send);
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -616,6 +649,7 @@
     lsSet(CONSENT_KEY, 'granted');
     cookieSet(CONSENT_KEY, 'granted', 365 * 24 * 60 * 60);
     save(state);
+    flushQueue(); // Sends what this page captured before the choice, e.g. the ad_landing of the landing page.
     renderOverlay();
   }
 
@@ -874,7 +908,7 @@
       if (!overlay) createOverlay();
       const s = state || newState();
       const events = s.events.map((e) => ({
-        type: e.type, ts_iso: e.ts_iso, path: e.path, location: e.location, label: e.label,
+        type: e.type, sent: !!e.sent, ts_iso: e.ts_iso, path: e.path, location: e.location, label: e.label,
         ms_since_page_load: e.timing ? e.timing.ms_since_page_load : null,
         device: e.device ? e.device.device_type + ' / ' + e.device.os + ' / ' + e.device.browser +
           (e.device.in_app ? ' / in-app: ' + e.device.in_app : '') : null,
@@ -925,6 +959,7 @@
     });
 
     observeLineQr();
+    flushQueue();
 
     document.addEventListener('click', onConsentOpenClick);
     if (REQUIRE_CONSENT && getConsent() === 'pending') {
