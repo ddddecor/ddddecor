@@ -676,8 +676,8 @@
 
   // First page of a visit: wait until the visitor scrolls a little or a few seconds pass, so the hero is seen
   // first. Later pages in the same tab session show the banner at once.
-  const BANNER_SCROLL_FRACTION = 0.25; // of the viewport height
-  const BANNER_DELAY_MS = 5000;
+  const BANNER_SCROLL_FRACTION = 0.5; // of the viewport height
+  const BANNER_DELAY_MS = 8000;
   const BANNER_SEEN_KEY = 'ddd_lt_banner_seen'; // sessionStorage: UI state only, no tracking data
 
   let banner = null;
