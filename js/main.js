@@ -233,7 +233,19 @@ if (contactFab && contactFabToggle) {
   function setContactFabOpen(isOpen) {
     contactFab.classList.toggle('is-open', isOpen);
     contactFabToggle.setAttribute('aria-expanded', String(isOpen));
-    contactFabToggle.setAttribute('aria-label', isOpen ? 'ปิดช่องทางติดต่อ' : 'ติดต่อเราทาง LINE โทรศัพท์ หรือ Facebook');
+    contactFabToggle.setAttribute('aria-label', isOpen ? 'ปิดช่องทางติดต่อ' : 'ติดต่อเราทาง LINE หรือโทรศัพท์');
+  }
+
+  // Nudge only on the first page of a visit. sessionStorage holds UI state only, no tracking data.
+  const FAB_NUDGE_KEY = 'ddd_fab_nudged';
+  let fabNudged = false;
+  try {
+    fabNudged = window.sessionStorage.getItem(FAB_NUDGE_KEY) === '1';
+    window.sessionStorage.setItem(FAB_NUDGE_KEY, '1');
+  } catch (e) { /* storage blocked: nudge on every page, harmless */ }
+  if (!fabNudged) {
+    contactFab.classList.add('is-nudging');
+    contactFabToggle.addEventListener('animationend', () => contactFab.classList.remove('is-nudging'), { once: true });
   }
 
   contactFabToggle.addEventListener('click', () => {
@@ -241,6 +253,8 @@ if (contactFab && contactFabToggle) {
     setContactFabOpen(willOpen);
 
     if (willOpen) {
+      // Stop the nudge for good; otherwise closing the menu would restart it.
+      contactFab.classList.remove('is-nudging');
       pushGtmEvent('ddd_contact_menu_open', { click_location: getClickLocation(contactFabToggle) });
     }
   });

@@ -3742,8 +3742,57 @@ img.footer-icon {
 }
 
 .contact-fab-toggle {
+  position: relative;
   background: var(--color-purple-secondary);
   cursor: pointer;
+}
+
+/* "+" badge on the toggle: hints that it opens a menu rather than LINE directly. */
+.contact-fab-badge {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.125rem;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: var(--color-purple-dark);
+}
+
+.contact-fab-badge::before,
+.contact-fab-badge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.4375rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.contact-fab-badge::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.contact-fab.is-open .contact-fab-badge {
+  display: none;
+}
+
+/* Short attention nudge: first page of a visit, mobile only (class added by main.js). */
+@keyframes contact-fab-nudge {
+  0%, 15%, 100% { transform: none; }
+  3% { transform: rotate(-12deg); }
+  6% { transform: rotate(10deg); }
+  9% { transform: rotate(-6deg); }
+  12% { transform: rotate(3deg); }
+}
+
+@media (max-width: 63.9375rem) and (prefers-reduced-motion: no-preference) {
+  .contact-fab.is-nudging .contact-fab-toggle {
+    animation: contact-fab-nudge 4s ease-in-out 3s 2;
+  }
 }
 
 .contact-fab-toggle:hover {
@@ -3773,6 +3822,12 @@ img.footer-icon {
 .contact-fab svg {
   width: 1.75rem;
   height: 1.75rem;
+}
+
+/* LINE bubble on the toggle: slightly larger so the lettering reads. */
+.contact-fab .contact-fab-icon-open {
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .contact-fab-icon-close,
