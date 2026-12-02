@@ -3754,7 +3754,7 @@ img.footer-icon {
   right: -0.125rem;
   width: 1rem;
   height: 1rem;
-  border: 1.5px solid #fff;
+  border: 1px solid #fff;
   border-radius: 50%;
   background: var(--color-purple-dark);
 }
@@ -3765,8 +3765,8 @@ img.footer-icon {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 0.4375rem;
-  height: 1.5px;
+  width: 0.375rem;
+  height: 1px;
   border-radius: 1px;
   background: #fff;
   transform: translate(-50%, -50%);
