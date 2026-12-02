@@ -4145,16 +4145,7 @@ img.footer-icon {
   line-height: 1.2;
 }
 
-/* Mobile: a gold eyebrow above the title replaces the logo and company name; desktop shows the logo and name instead. */
-.overlay-hero-eyebrow {
-  margin: 0 0 var(--space-1);
-  color: var(--color-gold-on-dark);
-  font-size: 0.625rem;
-  font-weight: 400;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
-}
-
-/* Smaller subtitle under the title (mobile and desktop); on mobile it lifts the eyebrow and title up the photo. */
+/* Smaller subtitle under the title (mobile and desktop); on mobile it lifts the title up the photo. */
 .overlay-hero-subtitle {
   max-width: 22rem;
   margin: 0.25rem 0 0;
@@ -4166,7 +4157,9 @@ img.footer-icon {
 
 /* Selling point ("free measurement") as a white label on its own row, with the rest of the subtitle on the row below. */
 .overlay-hero .overlay-hero-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
   padding: 0.2em 0.65em;
   border-radius: 0.375rem;
   background: #fff;
@@ -4175,6 +4168,13 @@ img.footer-icon {
   line-height: 1.4;
   text-shadow: none;
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+}
+
+/* Measuring-tape icon from the trust strip, in the label's text colour. */
+.overlay-hero-pill-icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
 }
 
 .overlay-hero-subtitle-line {
@@ -4189,10 +4189,6 @@ img.footer-icon {
 }
 
 @media (min-width: 48rem) {
-  .overlay-hero-eyebrow {
-    display: none;
-  }
-
   .overlay-hero-subtitle {
     margin-top: var(--space-1);
     font-size: 1rem;
