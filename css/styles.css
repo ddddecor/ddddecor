@@ -4164,6 +4164,24 @@ img.footer-icon {
   text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
 }
 
+/* Selling point ("free measurement") as a white label on its own row, with the rest of the subtitle on the row below. */
+.overlay-hero .overlay-hero-pill {
+  display: inline-block;
+  padding: 0.2em 0.65em;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: var(--color-purple-dark);
+  font-weight: var(--font-weight-emphasis);
+  line-height: 1.4;
+  text-shadow: none;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
+}
+
+.overlay-hero-subtitle-line {
+  display: block;
+  margin-top: 0.5em;
+}
+
 @media (max-width: 47.99rem) {
   .overlay-hero-brandmark {
     display: none;
