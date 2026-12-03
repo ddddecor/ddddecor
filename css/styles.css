@@ -4170,6 +4170,11 @@ img.footer-icon {
   box-shadow: 0 2px 10px rgb(0 0 0 / 0.25);
 }
 
+/* Keeps a phrase in the hero title together, so a wrapping title breaks before it instead of inside it. */
+.overlay-hero-nowrap {
+  white-space: nowrap;
+}
+
 /* Measuring-tape icon from the trust strip, in the label's text colour. */
 .overlay-hero-pill-icon {
   flex: none;
