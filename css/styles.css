@@ -2307,18 +2307,21 @@ main > .feature-section:first-child {
 }
 
 .feature-photo {
+  overflow: hidden;
   aspect-ratio: 3 / 2;
   border-radius: 0;
   background: #eee8e0;
 }
 
 .feature-photo img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.feature-photo:hover img {
+/* Only linked (lightbox) photos get the hover effect */
+a.feature-photo:hover img {
   opacity: 0.94;
 }
 
