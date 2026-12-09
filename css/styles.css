@@ -5508,11 +5508,35 @@ img.footer-icon {
   object-fit: cover;
 }
 
+/* 16:9 video in the image column of .guide-split; keeps its own ratio (no cropping) */
+.guide-split-video {
+  display: block;
+  width: 100%;
+  height: auto; /* overrides the height attribute so aspect-ratio applies */
+  aspect-ratio: 16 / 9;
+  background-color: var(--color-muted);
+}
+
 @media (min-width: 40rem) {
   .guide-split {
     grid-template-columns: minmax(0, 32rem) 28rem; /* text and image sit together, left-aligned */
     column-gap: var(--space-5);
     align-items: start;
+  }
+
+  /* Media on the left and text on the right; on mobile the text still comes first */
+  .guide-split--media-left {
+    grid-template-columns: 28rem minmax(0, 32rem);
+  }
+
+  .guide-split--media-left > .guide-split-text {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .guide-split--media-left > :not(.guide-split-text) {
+    grid-column: 1;
+    grid-row: 1;
   }
 }
 
