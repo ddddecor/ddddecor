@@ -1581,6 +1581,12 @@ main > .feature-section:first-child {
     grid-template-columns: repeat(5, 1fr);
   }
 
+  /* Lists with exactly six tiles form two rows of three. The max width keeps the tiles about as wide as in a four-column row. */
+  .project-tiles-list:has(> li:nth-child(6):last-child) {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 51rem;
+  }
+
   .project-tile-caption {
     padding: var(--space-5) var(--space-3) var(--space-3);
   }
