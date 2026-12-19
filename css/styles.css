@@ -1580,6 +1580,11 @@ main > .feature-section:first-child {
   object-fit: cover;
 }
 
+/* For tall images whose subject sits low in the frame (e.g. a sofa): show the lower part in the square crop. */
+.project-tile img.project-tile-img--low {
+  object-position: 50% 95%;
+}
+
 .project-tile-caption {
   position: absolute;
   inset: auto 0 0;
