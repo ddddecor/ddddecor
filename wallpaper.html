@@ -40,7 +40,7 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/prompt-thai-400.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/prompt-thai-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/jost-latin.woff2" crossorigin>
-  <link rel="preload" as="image" href="images/misc/wallpaper-hero-portrait2.webp" type="image/webp" media="(max-width: 47.99rem)" fetchpriority="high">
+  <link rel="preload" as="image" href="images/misc/wallpaper-hero-portrait3.webp" type="image/webp" media="(max-width: 47.99rem)" fetchpriority="high">
   <link rel="stylesheet" href="vendor/glightbox/glightbox.min.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/styles.css">
   <script src="vendor/glightbox/glightbox.min.js" defer></script>
@@ -90,8 +90,24 @@
     <div class="overlay-hero-media">
       <picture>
         <source media="(min-width: 48rem)" srcset="images/misc/wallpaper-hero-desktop.webp" width="2560" height="1440">
-        <img src="images/misc/wallpaper-hero-portrait2.webp" alt="ตัวอย่างวอลเปเปอร์ตกแต่งผนังสำหรับบ้านและสำนักงาน" width="1086" height="1448" fetchpriority="high">
+        <img src="images/misc/wallpaper-hero-portrait3.webp" alt="ตัวอย่างวอลเปเปอร์ตกแต่งผนังสำหรับบ้านและสำนักงาน" width="1086" height="1448" fetchpriority="high">
       </picture>
+    </div>
+    <!-- Phones only: the first (short) review in the dark upper-right corner of the photo. The desktop reviews below
+         are hidden on phones and this one on wider screens, so screen readers meet the review only once. -->
+    <div class="overlay-hero-corner-review">
+      <figure class="hero-review">
+        <p class="hero-review-stars" role="img" aria-label="5 out of 5 stars">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+        </p>
+        <blockquote class="hero-review-quote">
+          <p><span>“งานสวย</span> <span>ราคาดี”</span></p>
+        </blockquote>
+      </figure>
     </div>
     <!-- Concept test: the same four mini reviews as the curtains and blinds pages, two stacked at each side of the desktop hero (hidden below 64rem). Short excerpts of customer reviews. -->
     <div class="overlay-hero-reviews" aria-label="รีวิวจากลูกค้า">

@@ -4617,6 +4617,56 @@ img.footer-icon {
   }
 }
 
+/* Phones (wallpaper page): the first review as a small card in the upper-right corner of the photo.
+   Wider screens show the four desktop review cards instead. */
+.overlay-hero-corner-review {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .overlay-hero-corner-review {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--page-gutter);
+    z-index: 2;
+    display: block;
+  }
+
+  .overlay-hero-corner-review .hero-review {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    color: #ffffff;
+    text-align: center;
+    background: rgb(0 0 0 / 0.28);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .overlay-hero-corner-review .hero-review-stars {
+    display: flex;
+    justify-content: center;
+    gap: 0.15rem;
+    margin: 0 0 0.25rem;
+    color: var(--color-gold-on-dark);
+  }
+
+  .overlay-hero-corner-review .hero-review-stars svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .overlay-hero-corner-review .hero-review-quote,
+  .overlay-hero-corner-review .hero-review-quote p {
+    margin: 0;
+  }
+
+  .overlay-hero-corner-review .hero-review-quote p {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+}
+
 /* Full-width variant, desktop only (concept test): the photo brightens from dark, a little slower than on mobile.
    Applies even with --static, which only controls the mobile animation. */
 @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
