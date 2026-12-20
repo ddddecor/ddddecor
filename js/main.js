@@ -313,7 +313,7 @@ function whenHeroPainted(callback) {
   }
 }
 
-// Pages that start Google Tag Manager late (home, curtains, blinds, products) define window.dddLoadGtm in their <head>.
+// Pages that start Google Tag Manager late (home, curtains, blinds, products, wallpaper) define window.dddLoadGtm in their <head>.
 // Their own load-event fallback is only for when this file fails to load, so main.js takes over here.
 if (typeof window.dddLoadGtm === 'function') {
   window.dddGtmManaged = true;

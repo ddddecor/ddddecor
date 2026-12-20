@@ -2,11 +2,14 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <!-- Google Tag Manager -->
+  <!-- Google Tag Manager (started late on this page). dataLayer exists from the start, so nothing pushed before
+       GTM loads is lost. gtm.js is downloaded by window.dddLoadGtm, which js/main.js calls once the hero image has
+       been painted, so it doesn't compete with the hero. The page's load event is a fallback in case main.js fails to load. -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  new Date().getTime(),event:'gtm.js'});var started=false;w.dddLoadGtm=function(){if(started)return;started=true;
+  var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);};
+  w.addEventListener('load',function(){if(!w.dddGtmManaged)w.dddLoadGtm();});
   })(window,document,'script','dataLayer','GTM-KP8ZMVJ2');</script>
   <!-- End Google Tag Manager -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,6 +40,7 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/prompt-thai-400.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/prompt-thai-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="fonts/jost-latin.woff2" crossorigin>
+  <link rel="preload" as="image" href="images/misc/wallpaper-hero-portrait.webp" type="image/webp" media="(max-width: 47.99rem)" fetchpriority="high">
   <link rel="stylesheet" href="vendor/glightbox/glightbox.min.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/styles.css">
   <script src="vendor/glightbox/glightbox.min.js" defer></script>
@@ -74,14 +78,75 @@
     </div>
   </header>
 
-  <section class="split-hero" aria-labelledby="wallpaper-hero-title">
-    <div class="split-hero-text">
-      <p class="split-hero-eyebrow">Wallpaper</p>
-      <h1 id="wallpaper-hero-title">วอลเปเปอร์<br>พร้อมติดตั้งในกรุงเทพฯ</h1>
-      <p class="split-hero-intro"><span class="overlay-hero-pill"><svg class="overlay-hero-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v6H3z"/><path d="M6 3v3M9 3v2M12 3v3M15 3v2M18 3v3"/><path d="M3 9v12h6V9"/></svg>วัดพื้นที่ฟรี</span> <span class="overlay-hero-subtitle-line">ทัก <span lang="en">LINE</span> ถามราคาคร่าว ๆ ก่อนได้เลย</span></p>
+  <section class="overlay-hero overlay-hero--full overlay-hero--shade-top overlay-hero--static" aria-labelledby="wallpaper-hero-title">
+    <div class="overlay-hero-text">
+      <div class="overlay-hero-brandmark">
+        <img class="overlay-hero-logo" src="images/logo/ddd-logo-white.svg" alt="Design Delight Decorative" lang="en" width="1764" height="750">
+        <p class="overlay-hero-brand" lang="en">Design Delight Decorative</p>
+      </div>
+      <h1 id="wallpaper-hero-title">วอลเปเปอร์ <span class="overlay-hero-nowrap">พร้อมติดตั้งในกรุงเทพฯ</span></h1>
+      <p class="overlay-hero-subtitle"><span class="overlay-hero-pill"><svg class="overlay-hero-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h18v6H3z"/><path d="M6 3v3M9 3v2M12 3v3M15 3v2M18 3v3"/><path d="M3 9v12h6V9"/></svg>วัดพื้นที่ฟรี</span> <span class="overlay-hero-subtitle-line">ทัก <span lang="en">LINE</span> ถามราคาคร่าว ๆ ก่อนได้เลย</span></p>
     </div>
-    <div class="split-hero-media">
-      <img src="images/misc/office-wallpaper-hero.webp" alt="ห้องทำงานผู้บริหารผนังบุวอลเปเปอร์สีเทาอมน้ำตาล ม่านม้วนกรองแสงที่หน้าต่างกระจกบานสูง มองเห็นวิวเมือง" width="1255" height="941" fetchpriority="high">
+    <div class="overlay-hero-media">
+      <picture>
+        <source media="(min-width: 48rem)" srcset="images/misc/wallpaper-hero-desktop.webp" width="2560" height="1440">
+        <img src="images/misc/wallpaper-hero-portrait.webp" alt="ตัวอย่างวอลเปเปอร์ตกแต่งผนังสำหรับบ้านและสำนักงาน" width="1024" height="1535" fetchpriority="high">
+      </picture>
+    </div>
+    <!-- Concept test: the same four mini reviews as the curtains and blinds pages, two stacked at each side of the desktop hero (hidden below 64rem). Short excerpts of customer reviews. -->
+    <div class="overlay-hero-reviews" aria-label="รีวิวจากลูกค้า">
+      <div class="overlay-hero-reviews-col">
+        <figure class="hero-review">
+          <p class="hero-review-stars" role="img" aria-label="5 out of 5 stars">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          </p>
+          <blockquote class="hero-review-quote">
+            <p><span>“งานสวย</span> <span>ราคาดี”</span></p>
+          </blockquote>
+        </figure>
+        <figure class="hero-review">
+          <p class="hero-review-stars" role="img" aria-label="5 out of 5 stars">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          </p>
+          <blockquote class="hero-review-quote">
+            <p><span>“บริการดี</span> <span>ใส่ใจลูกค้า</span> <span>ทำงาน</span><wbr><span>เรียบร้อย</span> <span>และ</span> <span>ตรงต่อเวลา”</span></p>
+          </blockquote>
+        </figure>
+      </div>
+      <div class="overlay-hero-reviews-col">
+        <figure class="hero-review">
+          <p class="hero-review-stars" role="img" aria-label="5 out of 5 stars">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          </p>
+          <blockquote class="hero-review-quote">
+            <p><span>“บริการ</span><wbr><span>ดีเยี่ยม</span> <span>ติดตั้งเนี้ยบ</span> <span>ใช้วัสดุ</span><wbr><span>คุณภาพดี</span> <span>ราคาคุ้มค่า”</span></p>
+          </blockquote>
+        </figure>
+        <figure class="hero-review">
+          <p class="hero-review-stars" role="img" aria-label="5 out of 5 stars">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+          </p>
+          <blockquote class="hero-review-quote">
+            <p><span>“มีการแนะนำ</span><wbr><span>และการให้บริการ</span><wbr><span>ดีมาก</span> <span>ฝีมืองาน</span><wbr><span>สวยเนียบ</span><wbr><span>เหมาะสมกับราคา”</span></p>
+          </blockquote>
+        </figure>
+      </div>
     </div>
   </section>
 
